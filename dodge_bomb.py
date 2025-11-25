@@ -55,6 +55,12 @@ def game_over(screen: pg.Surface) -> None:
 
 
 def init_bb_imags() -> tuple[list[pg.Surface], list[int]]:
+    """
+    爆弾の加速度と画像リストを初期化する関数
+    戻り値: 爆弾画像リスト、加速度リスト
+    bb_imgs: 爆弾画像リスト
+    bb_accs: 爆弾加速度リスト
+    """
     bb_imgs = []
     bb_accs = []
     for i in range(1, 11):
