@@ -6,11 +6,12 @@ import pygame as pg
 
 
 WIDTH, HEIGHT = 1100, 650
-DELTA = {pg.K_UP:    (0, -5),
-         pg.K_DOWN:  (0, +5),
-         pg.K_LEFT:  (-5, 0),
-         pg.K_RIGHT: (+5, 0)
-         }
+DELTA = {
+    pg.K_UP:    (0, -5),
+    pg.K_DOWN:  (0, +5),
+    pg.K_LEFT:  (-5, 0),
+    pg.K_RIGHT: (+5, 0)
+}
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -21,9 +22,9 @@ def check_bound(rct: pg.Rect) -> tuple[bool, bool]:
     画面内: True / 画面外: False
     """
     yoko, tate = True, True
-    if rct.left < 0 or WIDTH < rct.right: # 横方向のはみ出しチェック
+    if rct.left < 0 or WIDTH < rct.right:  # 横方向のはみ出しチェック
         yoko = False
-    if rct.top < 0 or HEIGHT < rct.bottom: # 縦方向のはみ出しチェック
+    if rct.top < 0 or HEIGHT < rct.bottom:  # 縦方向のはみ出しチェック
         tate = False
     return yoko, tate
 
@@ -38,17 +39,17 @@ def game_over(screen: pg.Surface) -> None:
     kk_img: こうかとんの画像
     """
     blackback = pg.Surface((WIDTH, HEIGHT))
-    blackback.fill((0, 0, 0)) # 黒色で塗りつぶし
+    blackback.fill((0, 0, 0))  # 黒色で塗りつぶし
     blackback.set_alpha(255)  # 透明度設定
-    text = pg.font.Font(None, 80).render("Game Over", True, (255, 255, 255)) # 白色のテキストを作成
+    text = pg.font.Font(None, 80).render("Game Over", True, (255, 255, 255))  # 白色のテキストを作成
     text_rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-    kk_img = pg.image.load("fig/8.png") # こうかとんの画像を取得
+    kk_img = pg.image.load("fig/8.png")  # こうかとんの画像を取得
     kk_img_rect = kk_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
     kk_img_rect2 = kk_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
     blackback.blit(text, text_rect)
     blackback.blit(kk_img, kk_img_rect)
     blackback.blit(kk_img, kk_img_rect2)
-    screen.blit(blackback, (0, 0)) # 黒い背景で上書き
+    screen.blit(blackback, (0, 0))  # 黒い背景で上書き
     pg.display.update()
     time.sleep(5)  # 5秒待機
 
@@ -59,7 +60,7 @@ def init_bb_imags() -> tuple[list[pg.Surface], list[int]]:
     for i in range(1, 11):
         bb_img = pg.Surface((20 * i, 20 * i))
         bb_img.set_colorkey((0, 0, 0))
-        pg.draw.circle(bb_img, (255, 0, 0), (10 * i, 10 * i), 10 * i) # 半径10*iの赤い円を描画
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * i, 10 * i), 10 * i)  # 半径10*iの赤い円を描画
         bb_imgs.append(bb_img)
         bb_accs = [a for a in range(1, 11)]
     return bb_imgs, bb_accs
@@ -89,10 +90,10 @@ def main():
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
     bb_img = pg.Surface((20, 20))
-    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10) # 半径10の赤い円を描画
-    bb_img.set_colorkey((0, 0, 0)) # 黒色を透過させる
+    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)  # 半径10の赤い円を描画
+    bb_img.set_colorkey((0, 0, 0))  # 黒色を透過させる
     bb_rct = bb_img.get_rect()
-    bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT) # 爆弾座標
+    bb_rct.center = random.randint(0, WIDTH), random.randint(0, HEIGHT)  # 爆弾座標
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
@@ -124,19 +125,19 @@ def main():
         #     sum_mv[0] += 5
         for key, mv in DELTA.items():
             if key_lst[key]:
-                sum_mv[0] += mv[0] # 横方向の移動量
-                sum_mv[1] += mv[1] # 縦方向の移動量
+                sum_mv[0] += mv[0]  # 横方向の移動量
+                sum_mv[1] += mv[1]  # 縦方向の移動量
         kk_rct.move_ip(sum_mv)
-        if check_bound(kk_rct) != (True, True): # 画面外なら
-            kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) # 移動を無かったことにする
+        if check_bound(kk_rct) != (True, True):  # 画面外なら
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])  # 移動を無かったことにする
         screen.blit(kk_img, kk_rct)
         bb_rct.move_ip(avx, avy)
         bb_rct.width = bb_img.get_rect().width
         bb_rct.height = bb_img.get_rect().height
         yoko, tate = check_bound(bb_rct)
-        if not yoko: # 横方向にはみ出したら
+        if not yoko:  # 横方向にはみ出したら
             vx *= -1  
-        if not tate: # 縦方向にはみ出したら
+        if not tate:  # 縦方向にはみ出したら
             vy *= -1  
         screen.blit(bb_img, bb_rct)
         pg.display.update()
