@@ -38,19 +38,47 @@ def game_over(screen: pg.Surface) -> None:
     kk_img: こうかとんの画像
     """
     blackback = pg.Surface((WIDTH, HEIGHT))
-    blackback.fill((0, 0, 0))  # 黒色で塗りつぶし
+    blackback.fill((0, 0, 0)) # 黒色で塗りつぶし
     blackback.set_alpha(255)  # 透明度設定
     text = pg.font.Font(None, 80).render("Game Over", True, (255, 255, 255)) # 白色のテキストを作成
     text_rect = text.get_rect(center=(WIDTH // 2, HEIGHT // 2))
     kk_img = pg.image.load("fig/8.png") # こうかとんの画像を取得
     kk_img_rect = kk_img.get_rect(center=(WIDTH // 2 + 200, HEIGHT // 2))
     kk_img_rect2 = kk_img.get_rect(center=(WIDTH // 2 - 200, HEIGHT // 2))
+    blackback.blit(text, text_rect)
+    blackback.blit(kk_img, kk_img_rect)
+    blackback.blit(kk_img, kk_img_rect2)
     screen.blit(blackback, (0, 0)) # 黒い背景で上書き
-    screen.blit(text, text_rect)
-    screen.blit(kk_img, kk_img_rect)
-    screen.blit(kk_img, kk_img_rect2)
     pg.display.update()
     time.sleep(5)  # 5秒待機
+
+
+def init_bb_imags() -> tuple[list[pg.Surface], list[int]]:
+    bb_imgs = []
+    bb_accs = []
+    for i in range(1, 11):
+        bb_img = pg.Surface((20 * i, 20 * i))
+        bb_img.set_colorkey((0, 0, 0))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * i, 10 * i), 10 * i) # 半径10*iの赤い円を描画
+        bb_imgs.append(bb_img)
+        bb_accs = [a for a in range(1, 11)]
+    return bb_imgs, bb_accs
+
+
+# def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+#     """
+#     戻り値: こうかとん画像辞書
+#     こうかとん画像辞書を作成して返す関数
+#     keys: (向き, 拡大率)のタプル
+#     values: こうかとん画像Surface
+#     """
+#     kk_imgs = {}
+#     for angle in range(0, 360, 45):
+#         for scale in [0.9, 1.0, 1.1]:
+#             img = pg.image.load("fig/3.png")
+#             img = pg.transform.rotozoom(img, angle, scale)
+#             kk_imgs[(angle, scale)] = img
+#     return kk_imgs
 
 
 def main():
@@ -68,7 +96,11 @@ def main():
     vx, vy = +5, +5  # 爆弾の速度
     clock = pg.time.Clock()
     tmr = 0
+    bb_imgs, bb_accs = init_bb_imags()
     while True:
+        avx = vx*bb_accs[min(tmr//500, 9)]
+        avy = vy*bb_accs[min(tmr//500, 9)]
+        bb_img = bb_imgs[min(tmr//500, 9)]
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
@@ -98,7 +130,9 @@ def main():
         if check_bound(kk_rct) != (True, True): # 画面外なら
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1]) # 移動を無かったことにする
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy)
+        bb_rct.move_ip(avx, avy)
+        bb_rct.width = bb_img.get_rect().width
+        bb_rct.height = bb_img.get_rect().height
         yoko, tate = check_bound(bb_rct)
         if not yoko: # 横方向にはみ出したら
             vx *= -1  
